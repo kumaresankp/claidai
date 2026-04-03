@@ -1,0 +1,25 @@
+[build-system]
+requires      = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name            = "claidai"
+version         = "1.0.0"
+description     = "Python client and CLI for the Claid.ai image editing API"
+readme          = "README.md"
+requires-python = ">=3.9"
+license         = { text = "MIT" }
+authors         = [{ name = "Kumaresan" }]
+keywords        = ["claid", "image", "ai", "background-removal", "upscale"]
+
+dependencies = [
+    "requests>=2.28",
+    "click>=8.1",
+]
+
+[project.scripts]
+claidai = "claidai.cli:main"
+
+[tool.setuptools.packages.find]
+where   = ["."]
+include = ["claidai*"]
