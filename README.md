@@ -20,8 +20,6 @@ export CLAID_API_KEY="your_api_key_here"
 
 Get your API key at [claid.ai/account/api](https://claid.ai/account/api).
 
----
-
 
 ---
 
@@ -113,6 +111,17 @@ result = process_folder(
     workers          = 3,
 )
 
+# Enhance entire folder (operation_kwargs required for enhance)
+result = process_folder(
+    c,
+    input_folder     = "photos/",
+    output_folder    = "photos_enhanced/",
+    operation        = c.enhance,
+    operation_kwargs = {"hdr": 80, "sharpness": 40},
+    output_format    = "jpeg",
+    workers          = 3,
+)
+
 # Process sub-folders recursively, skip already-done files
 result = process_folder(
     c,
@@ -131,6 +140,23 @@ print(f"Failed    : {result.fail_count}")
 for filepath, error in result.failed:
     print(f"  {filepath.name}: {error}")
 ```
+
+---
+
+## operation_kwargs Reference
+
+> ⚠️ `enhance` **always** requires `operation_kwargs` — it will fail without at least one value.
+
+| Operation | Required `operation_kwargs` | Example |
+|-----------|----------------------------|---------|
+| `remove_bg` | None (optional) | `{"category": "products", "bg_color": "transparent"}` |
+| `upscale` | None (optional) | `{"scale": "200%", "method": "smart_enhance"}` |
+| `blur_bg` | None (optional) | `{"blur_type": "lens", "level": "high"}` |
+| `enhance` | ✅ **Required** | `{"hdr": 80, "sharpness": 40}` |
+| `polish` | None (optional) | `{"decompress": "auto"}` |
+| `resize` | ✅ **Required** (`width`) | `{"width": 800, "height": 800, "smart": True}` |
+| `outpaint` | None (optional) | `{"width": "150%", "feathering": "20%"}` |
+| `convert` | None | `{}` |
 
 ---
 
@@ -187,6 +213,9 @@ claidai batch photos/ photos_nobg/ --operation remove-bg --format png
 
 # Upscale entire folder with 3 parallel workers
 claidai batch raw/ upscaled/ --operation upscale --scale 200% --workers 3
+
+# Enhance all images (--hdr or --sharpness required)
+claidai batch input/ output/ --operation enhance --hdr 80 --sharpness 40
 
 # Enhance all images recursively (including sub-folders)
 claidai batch input/ output/ --operation enhance --hdr 80 --sharpness 40 --recursive
@@ -267,8 +296,10 @@ except ClaidFileError as e:
 |------|---------|
 | Input | JPEG, PNG, WebP, AVIF, HEIC, BMP, TIFF, GIF |
 | Output | JPEG, PNG, WebP, AVIF, TIFF |
+
 ---
 
 ## License
 
 MIT
+
